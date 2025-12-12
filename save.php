@@ -1,48 +1,38 @@
 <?php
-header('Content-Type: application/json');
-require 'db.php';
+require 'db.php'; // PDO ODBC connection
 
-if($_SERVER['REQUEST_METHOD'] !== 'POST'){
-    echo json_encode(['success'=>false,'error'=>'Invalid request']);
-    exit;
-}
-
-$name  = $_POST['name'] ?? '';
+// FORM DATA
+$fname = $_POST['fname'] ?? '';
+$lname = $_POST['lname'] ?? '';
+$address = $_POST['address'] ?? '';
 $email = $_POST['email'] ?? '';
-$age   = $_POST['age'] ?? '';
-$membership_type = $_POST['membership_type'] ?? '';
-$start_date = $_POST['start_date'] ?? '';
-$notes = $_POST['notes'] ?? '';
+$emergency = $_POST['emergency'] ?? '';
+$membership = $_POST['membership'] ?? '';
 
-if(!$name || !$email){
-    echo json_encode(['success'=>false,'error'=>'Name and Email required']);
-    exit;
+$priceList = [
+    "daily" => 79,
+    "weekly" => 299,
+    "monthly_basic" => 999,
+    "quarterly" => 1999,
+    "annual_premium" => 3999
+];
+
+$price = $priceList[$membership] ?? 0;
+
+if (!$fname || !$lname || !$email) {
+    die("First Name, Last Name, and Email are required.");
 }
 
-// 1) Save to database
-$stmt = $conn->prepare("
-    INSERT INTO gym_members (name,email,age,membership_type,start_date,notes,created_at)
-    VALUES (?,?,?,?,?,?,NOW())
-");
-$stmt->execute([$name,$email,$age,$membership_type,$start_date,$notes]);
+try {
+    $stmt = $conn->prepare("
+        INSERT INTO gym_members
+        (fname, lname, address, email, emergency, membership_type, price, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, NOW())
+    ");
+    $stmt->execute([$fname, $lname, $address, $email, $emergency, $membership, $price]);
 
-$id = $conn->lastInsertId();
-
-// 2) Write to CSV
-$csv = "C:\\xampp\\htdocs\\simpleform\\records.csv";
-$new = !file_exists($csv);
-
-$fp = fopen($csv, 'a');
-if($fp){
-    if(flock($fp, LOCK_EX)){
-        if($new){
-            fputcsv($fp, ['id','name','email','age','membership_type','start_date','notes','created_at']);
-        }
-        fputcsv($fp, [$id,$name,$email,$age,$membership_type,$start_date,$notes,date('Y-m-d H:i:s')]);
-        flock($fp, LOCK_UN);
-    }
-    fclose($fp);
+    echo "Membership submitted successfully!";
+} catch (Exception $e) {
+    die("Error: " . $e->getMessage());
 }
-
-echo json_encode(['success'=>true]);
-exit;
+?>

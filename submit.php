@@ -1,13 +1,13 @@
 <?php
-require 'db.php'; // PDO ODBC connection from db.php
+require 'db.php';
 
 // FORM DATA
-$fname = $_POST['fname'] ?? '';
-$lname = $_POST['lname'] ?? '';
-$address = $_POST['address'] ?? '';
-$email = $_POST['email'] ?? '';
+$fname     = $_POST['fname'] ?? '';
+$lname     = $_POST['lname'] ?? '';
+$address   = $_POST['address'] ?? '';
+$email     = $_POST['email'] ?? '';
 $emergency = $_POST['emergency'] ?? '';
-$membership = $_POST['membership'] ?? '';
+$membership= $_POST['membership'] ?? '';
 
 $priceList = [
     "daily" => 79,
@@ -26,11 +26,11 @@ if (!$fname || !$lname || !$email) {
 try {
     // ----- INSERT TO DATABASE USING PDO-ODBC -----
     $stmt = $conn->prepare("
-    INSERT INTO gym_members
-    (fname, lname, address, email, emergency, membership_type, price, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, NOW())
-");
-$stmt->execute([$fname, $lname, $address, $email, $emergency, $membership, $price]);
+        INSERT INTO gym_members
+        (fname, lname, address, email, emergency, membership_type, price, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, NOW())
+    ");
+    $stmt->execute([$fname, $lname, $address, $email, $emergency, $membership, $price]);
 
     // ----- APPEND RECORD TO CSV FILE -----
     $csv_path = "C:/xampp/htdocs/simpleform/records.csv";
